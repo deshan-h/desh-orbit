@@ -1,0 +1,86 @@
+{
+  "position": {
+    "x": 1828,
+    "y": 76
+  },
+  "apps": [
+    {
+      "name": "Notepad",
+      "path": "C:\\Windows\\System32\\notepad.exe",
+      "arc": 1,
+      "type": "app"
+    },
+    {
+      "name": "Calculator",
+      "path": "C:\\Windows\\System32\\calc.exe",
+      "arc": 1,
+      "type": "app"
+    },
+    {
+      "name": "Chrome",
+      "path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "arc": 1,
+      "type": "app"
+    },
+    {
+      "name": "VS Code",
+      "path": "C:\\Users\\desha\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe",
+      "arc": 1,
+      "type": "app"
+    },
+    {
+      "name": "File Explorer",
+      "path": "C:\\Windows\\explorer.exe",
+      "arc": 1,
+      "type": "app"
+    },
+    {
+      "name": "Antigravity IDE",
+      "path": "shell:AppsFolder\\Google.AntigravityIDE",
+      "arc": 2,
+      "type": "app"
+    },
+    {
+      "name": "3uTools",
+      "path": "C:\\Program Files\\3uTools9\\3uLauncher.exe",
+      "arc": 2,
+      "type": "app"
+    },
+    {
+      "name": "Adobe After Effects 2019",
+      "path": "C:\\Program Files\\Adobe\\Adobe After Effects CC 2019\\Support Files\\AfterFX.exe",
+      "arc": 2,
+      "type": "app"
+    },
+    {
+      "name": "Adobe Audition 2025",
+      "path": "C:\\Program Files\\Adobe\\Adobe Audition 2025\\Adobe Audition.exe",
+      "arc": 2,
+      "type": "app"
+    },
+    {
+      "name": "Adobe Media Encoder 2019",
+      "path": "C:\\Program Files\\Adobe\\Adobe Media Encoder CC 2019\\Adobe Media Encoder.exe",
+      "arc": 2,
+      "type": "app"
+    },
+    {
+      "name": "Adobe Photoshop 2020",
+      "path": "C:\\Program Files\\Adobe\\Adobe Photoshop 2020\\photoshop.exe",
+      "arc": 2,
+      "type": "app"
+    },
+    {
+      "name": "Adobe Premiere Pro CC 2019",
+      "path": "C:\\Program Files\\Adobe\\Adobe Premiere Pro CC 2019\\Adobe Premiere Pro.exe",
+      "arc": 2,
+      "type": "app"
+    },
+    {
+      "name": "Downloads",
+      "path": "D:\\~Temporary",
+      "arc": 3,
+      "type": "folder"
+    }
+  ]
+}

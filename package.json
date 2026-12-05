@@ -1,0 +1,17 @@
+{
+  "name": "desh-orbit",
+  "productName": "DESH Orbit",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "DESH Orbit floating radial app launcher",
+  "devDependencies": {
+    "electron": "^41.7.1"
+  }
+}

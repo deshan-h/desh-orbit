@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Electron build & release outputs
+dist/
+out/
+release/
+*.exe
+*.msi
+*.zip
+*.blockmap
+
+# Logs & runtime debug files
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

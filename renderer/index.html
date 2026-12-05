@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DESH Orbit</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="orbit-stage" class="orbit-stage">
+      <div id="radial-menu" class="radial-menu" aria-hidden="true"></div>
+
+      <div id="bubble-slot" class="bubble-slot">
+        <button
+          id="bubble"
+          class="bubble"
+          type="button"
+          aria-label="DESH Orbit Launcher"
+          aria-expanded="false"
+        >
+          <!-- Orbit-style icon: ring with center core and orbiting satellite dot -->
+          <svg
+            class="orbit-icon"
+            width="28"
+            height="28"
+            viewBox="0 0 28 28"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <circle
+              cx="14"
+              cy="14"
+              r="9"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-dasharray="44 12"
+              stroke-linecap="round"
+            />
+            <circle cx="14" cy="14" r="3" fill="currentColor" />
+            <circle class="orbit-dot" cx="20.4" cy="7.6" r="2.5" fill="#38bdf8" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
