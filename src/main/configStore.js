@@ -1,12 +1,46 @@
+const { app } = require('electron');
 const fs = require('fs');
-const { CONFIG_PATH, ARC_LIMITS, MAX_TOTAL_ITEMS } = require('./constants');
+const path = require('path');
+const { DEFAULT_CONFIG_PATH, ARC_LIMITS, MAX_TOTAL_ITEMS } = require('./constants');
+
+/**
+ * Resolve writable config path: %AppData%\desh-orbit\config.json when packaged,
+ * or project root config.json during development.
+ */
+function getConfigPath() {
+  if (app && app.isPackaged) {
+    return path.join(app.getPath('userData'), 'config.json');
+  }
+  return DEFAULT_CONFIG_PATH;
+}
+
+/**
+ * Seed userData/config.json from the bundled default config on first packaged launch.
+ */
+function ensureConfigFile() {
+  const targetPath = getConfigPath();
+  if (fs.existsSync(targetPath)) return targetPath;
+
+  fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+  if (targetPath !== DEFAULT_CONFIG_PATH && fs.existsSync(DEFAULT_CONFIG_PATH)) {
+    fs.copyFileSync(DEFAULT_CONFIG_PATH, targetPath);
+  } else {
+    fs.writeFileSync(
+      targetPath,
+      JSON.stringify({ position: null, apps: [] }, null, 2) + '\n',
+      'utf8'
+    );
+  }
+  return targetPath;
+}
 
 /**
  * Read config.json safely, returning defaults if missing or malformed.
  */
 function readConfig() {
   try {
-    const raw = fs.readFileSync(CONFIG_PATH, 'utf8');
+    const configPath = ensureConfigFile();
+    const raw = fs.readFileSync(configPath, 'utf8');
     const parsed = JSON.parse(raw);
     return {
       position: parsed && typeof parsed.position === 'object' ? parsed.position : null,
@@ -23,12 +57,13 @@ function readConfig() {
  */
 function updateConfig(mutator) {
   try {
+    const configPath = ensureConfigFile();
     let existing = {};
-    if (fs.existsSync(CONFIG_PATH)) {
-      existing = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+    if (fs.existsSync(configPath)) {
+      existing = JSON.parse(fs.readFileSync(configPath, 'utf8'));
     }
     const updated = mutator(existing) || existing;
-    fs.writeFileSync(CONFIG_PATH, JSON.stringify(updated, null, 2) + '\n', 'utf8');
+    fs.writeFileSync(configPath, JSON.stringify(updated, null, 2) + '\n', 'utf8');
   } catch (err) {
     console.error('Failed to update config.json:', err);
   }
@@ -99,6 +134,8 @@ function getHighestActiveArc(rawApps) {
 }
 
 module.exports = {
+  getConfigPath,
+  ensureConfigFile,
   readConfig,
   updateConfig,
   savePositionToConfig,
