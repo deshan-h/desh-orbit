@@ -36,20 +36,18 @@ function openSettingsWindow(icon) {
 
   settingsWindow = new BrowserWindow({
     title: `${APP_NAME} — Settings`,
-    width: 560,
-    height: 592,
+    width: 720,
+    height: 596,
     useContentSize: true,
+    frame: false,
+    transparent: true,
+    hasShadow: false,
     resizable: false,
+    minimizable: true,
     maximizable: false,
     autoHideMenuBar: true,
-    titleBarStyle: 'hidden',
-    titleBarOverlay: {
-      color: '#0f172a',
-      symbolColor: '#f8fafc',
-      height: 32,
-    },
     icon: icon || undefined,
-    backgroundColor: '#0f172a',
+    backgroundColor: '#00000000',
     webPreferences: {
       preload: PRELOAD_PATH,
       contextIsolation: true,

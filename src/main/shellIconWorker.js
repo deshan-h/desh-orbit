@@ -1,10 +1,8 @@
 const { app } = require('electron');
-const { spawn } = require('child_process');
+const { createPowerShellWorker } = require('./psWorker');
 const { readConfig, isDirectoryPath, normalizeArcEntries } = require('./configStore');
 
 const iconCache = new Map();
-let shellIconWorker = null;
-let shellIconQueue = Promise.resolve();
 
 const PS_BOOTSTRAP = `
 $ErrorActionPreference = 'SilentlyContinue'
@@ -71,73 +69,22 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
 }
 `;
 
-/**
- * Start or return the persistent PowerShell IShellItemImageFactory worker.
- */
+const shellIconWorker = createPowerShellWorker(PS_BOOTSTRAP);
+
 function ensureShellIconWorker() {
-  if (shellIconWorker && shellIconWorker.child && !shellIconWorker.child.killed) {
-    return shellIconWorker;
-  }
-
-  const encoded = Buffer.from(PS_BOOTSTRAP, 'utf16le').toString('base64');
-  const child = spawn(
-    'powershell.exe',
-    ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
-    { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] }
-  );
-
-  let buffer = '';
-  const waiters = [];
-
-  child.stdout.on('data', (chunk) => {
-    buffer += chunk.toString('utf8');
-    let idx;
-    while ((idx = buffer.indexOf('\n')) !== -1) {
-      const line = buffer.slice(0, idx).replace(/\r$/, '');
-      buffer = buffer.slice(idx + 1);
-      const resolve = waiters.shift();
-      if (resolve) resolve(line);
-    }
-  });
-
-  child.on('exit', () => {
-    while (waiters.length) {
-      const resolve = waiters.shift();
-      resolve('ERR');
-    }
-    if (shellIconWorker && shellIconWorker.child === child) {
-      shellIconWorker = null;
-    }
-  });
-
-  shellIconWorker = {
-    child,
-    request(parsingName) {
-      return new Promise((resolve) => {
-        waiters.push(resolve);
-        const payload = Buffer.from(parsingName, 'utf8').toString('base64');
-        child.stdin.write(`${payload}\n`);
-      });
-    },
-  };
-  return shellIconWorker;
+  shellIconWorker.prewarm();
 }
 
-function getShellIconDataUrl(parsingName) {
-  const task = shellIconQueue.then(async () => {
-    try {
-      const worker = ensureShellIconWorker();
-      const response = await worker.request(parsingName);
-      if (response && response.startsWith('OK:')) {
-        return `data:image/png;base64,${response.slice(3)}`;
-      }
-    } catch (err) {
-      console.warn(`Shell icon extraction failed for ${parsingName}:`, err.message);
+async function getShellIconDataUrl(parsingName) {
+  try {
+    const response = await shellIconWorker.request(parsingName);
+    if (response && response.startsWith('OK:')) {
+      return `data:image/png;base64,${response.slice(3)}`;
     }
-    return null;
-  });
-  shellIconQueue = task.catch(() => null);
-  return task;
+  } catch (err) {
+    console.warn(`Shell icon extraction failed for ${parsingName}:`, err.message);
+  }
+  return null;
 }
 
 /**
@@ -148,7 +95,7 @@ async function getFileIconDataUrl(appPath) {
   if (iconCache.has(appPath)) return iconCache.get(appPath);
 
   let icon = null;
-  if (/^shell:AppsFolder\\/i.test(appPath) || isDirectoryPath(appPath)) {
+  if (/^shell:/i.test(appPath) || isDirectoryPath(appPath)) {
     icon = await getShellIconDataUrl(appPath);
   } else {
     try {
@@ -180,9 +127,7 @@ async function getAppsWithIcons() {
 }
 
 function stopShellIconWorker() {
-  if (shellIconWorker && shellIconWorker.child && !shellIconWorker.child.killed) {
-    shellIconWorker.child.kill();
-  }
+  shellIconWorker.stop();
 }
 
 module.exports = {

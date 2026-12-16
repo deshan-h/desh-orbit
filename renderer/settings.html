@@ -7,165 +7,222 @@
     <link rel="stylesheet" href="settings.css" />
   </head>
   <body>
-    <div class="window-titlebar">
-      <svg class="titlebar-icon" width="14" height="14" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-        <circle cx="14" cy="14" r="9" stroke="#7dd3fc" stroke-width="2.2" stroke-dasharray="44 12" stroke-linecap="round" />
-        <circle cx="14" cy="14" r="3" fill="#f8fafc" />
-        <circle cx="20.4" cy="7.6" r="2.6" fill="#38bdf8" />
-      </svg>
-      <span class="titlebar-title">DESH Orbit — Settings</span>
-    </div>
-
-    <main class="settings-container">
-      <header class="settings-header">
-        <div>
-          <h1>DESH Orbit Settings</h1>
-          <p class="subtitle">Manage launcher apps, 3rd-arc folders, and bubble position</p>
+    <div class="settings-shell">
+      <div class="window-titlebar">
+        <div class="titlebar-brand">
+          <svg class="titlebar-icon" width="15" height="15" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <circle cx="14" cy="14" r="9" stroke="var(--accent-light)" stroke-width="2.2" stroke-dasharray="44 12" stroke-linecap="round" />
+            <circle cx="14" cy="14" r="3" fill="#f8fafc" />
+            <circle cx="20.4" cy="7.6" r="2.6" fill="var(--accent)" />
+          </svg>
+          <span class="titlebar-title">DESH Orbit — Settings</span>
         </div>
-        <button id="about-us-btn" type="button" class="btn btn-about btn-sm">About Us</button>
-      </header>
+        <div class="header-actions">
+          <button id="settings-min-btn" type="button" class="header-icon-btn" title="Minimize" aria-label="Minimize">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 12h12" />
+            </svg>
+          </button>
+          <button id="settings-close-btn" type="button" class="header-icon-btn close-btn" title="Close" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+      </div>
 
-      <nav class="tabs" role="tablist" aria-label="Settings Sections">
-        <button
-          type="button"
-          class="tab-btn active"
-          role="tab"
-          aria-selected="true"
-          data-tab="apps"
-        >
-          My Apps <span id="apps-count" class="tab-badge">0 / 21</span>
-        </button>
-        <button
-          type="button"
-          class="tab-btn"
-          role="tab"
-          aria-selected="false"
-          data-tab="add-app"
-        >
-          Add App / Folder
-        </button>
-        <button
-          type="button"
-          class="tab-btn"
-          role="tab"
-          aria-selected="false"
-          data-tab="general"
-        >
-          General
-        </button>
-      </nav>
+      <main class="settings-container">
+        <aside class="win11-sidebar">
+          <div class="sidebar-brand">
+            <div class="sidebar-brand-emblem">
+              <svg width="20" height="20" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <circle cx="14" cy="14" r="9.5" stroke="var(--accent-light)" stroke-width="2.2" stroke-dasharray="44 12" stroke-linecap="round" />
+                <circle cx="14" cy="14" r="3" fill="#f8fafc" />
+                <circle cx="20.6" cy="7.4" r="2.7" fill="var(--accent)" />
+              </svg>
+            </div>
+            <div class="sidebar-brand-text">
+              <div class="sidebar-brand-row">
+                <span class="sidebar-brand-name">DESH Orbit</span>
+                <span class="sidebar-version-pill">v2.0</span>
+              </div>
+              <span class="sidebar-brand-sub">Control Center</span>
+            </div>
+          </div>
 
-      <!-- Tab 1: Configured Items grouped by 1st, 2nd, and 3rd Arc -->
+          <nav class="tabs win11-nav" role="tablist" aria-label="Settings Sections">
+            <button
+              type="button"
+              class="tab-btn nav-item active"
+              role="tab"
+              aria-selected="true"
+              data-tab="apps"
+            >
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.6" />
+                <rect x="14" y="3" width="7" height="7" rx="1.6" />
+                <rect x="3" y="14" width="7" height="7" rx="1.6" />
+                <rect x="14" y="14" width="7" height="7" rx="1.6" />
+              </svg>
+              <span class="nav-label">My Apps</span>
+              <span id="apps-count" class="tab-badge">0 / 13</span>
+            </button>
+
+            <button
+              type="button"
+              class="tab-btn nav-item"
+              role="tab"
+              aria-selected="false"
+              data-tab="appearance"
+            >
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="13.5" cy="6.5" r="0.5" fill="currentColor" />
+                <circle cx="17.5" cy="10.5" r="0.5" fill="currentColor" />
+                <circle cx="8.5" cy="7.5" r="0.5" fill="currentColor" />
+                <circle cx="6.5" cy="12.5" r="0.5" fill="currentColor" />
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.67 0-.43-.16-.83-.44-1.12-.27-.29-.42-.67-.42-1.08 0-.92.75-1.67 1.67-1.67H16c3.3 0 6-2.7 6-6 0-4.96-4.48-8.46-10-8.46Z" />
+              </svg>
+              <span class="nav-label">Personalization</span>
+            </button>
+
+            <button
+              type="button"
+              class="tab-btn nav-item nav-item-bottom"
+              role="tab"
+              aria-selected="false"
+              data-tab="about"
+            >
+              <span class="nav-label">About</span>
+            </button>
+          </nav>
+        </aside>
+
+        <div class="settings-main">
+          <header class="settings-header">
+            <div>
+              <h1 id="page-title">My Apps</h1>
+              <p id="page-subtitle" class="subtitle">Organize apps &amp; folders across the 3 concentric radial arcs</p>
+            </div>
+          </header>
+
+      <!-- Tab 1: Interactive Radial Launcher Builder (Inner 3 + 1st 4 + 2nd 6) -->
       <section id="tab-apps" class="tab-panel active" role="tabpanel">
-        <div class="card full-card">
+        <div class="card full-card radial-card">
           <div class="section-head">
             <div class="section-title-group">
-              <h2>Arc Sections</h2>
-              <span id="total-limit-pill" class="status-pill">0 / 21 total</span>
+              <h2>Radial Preview</h2>
+              <span id="total-limit-pill" class="status-pill">0 / 13 slots</span>
             </div>
-            <button id="go-add-app-btn" type="button" class="btn btn-primary btn-sm">
-              + Add Item
-            </button>
+            <div class="section-title-group">
+              <button
+                id="reset-apps-btn"
+                type="button"
+                class="btn btn-secondary btn-xs"
+                title="Restore default My Apps layout"
+              >
+                Reset to Default
+              </button>
+              <button id="go-add-app-btn" type="button" class="btn btn-primary btn-xs">
+                + Add Item
+              </button>
+            </div>
           </div>
 
-          <div id="arc-sections" class="arc-sections scrollable-list"></div>
+          <p class="radial-hint">
+            Click any <strong>+</strong> circle to select an app, or drag icons to arrange rings &amp; order.
+          </p>
+
+          <div id="radial-builder-stage" class="radial-builder-stage"></div>
+
+          <div id="radial-arc-pills" class="radial-arc-pills"></div>
         </div>
       </section>
 
-      <!-- Tab 2: Add App / 3rd-Arc Folders -->
-      <section id="tab-add-app" class="tab-panel" role="tabpanel">
-        <div class="arc-picker-bar">
-          <div class="arc-targets" role="group" aria-label="Target Arc">
-            <button type="button" class="arc-target-btn active" data-arc="1">
-              1st Arc <span class="arc-cap" data-arc-cap="1">0/5</span>
-            </button>
-            <button type="button" class="arc-target-btn" data-arc="2">
-              2nd Arc <span class="arc-cap" data-arc-cap="2">0/7</span>
-            </button>
-            <button type="button" class="arc-target-btn" data-arc="3">
-              3rd Arc <span class="arc-cap" data-arc-cap="3">0/9</span>
-            </button>
-          </div>
-
-          <div class="mode-switch" role="group" aria-label="Item Type">
-            <button type="button" class="mode-btn active" data-mode="apps">Apps</button>
-            <button type="button" class="mode-btn" data-mode="folders">Folders</button>
-          </div>
-        </div>
-
-        <div class="card full-card">
+      <!-- Tab 2: Personalization (Theme, Corner Position, Auto-Fade & Startup) -->
+      <section id="tab-appearance" class="tab-panel" role="tabpanel">
+        <div class="card compact-card">
           <div class="section-head">
-            <div class="section-title-group">
-              <h2 id="picker-title">Windows Applications</h2>
-              <span id="picker-count" class="status-pill">Loading...</span>
-            </div>
-            <button id="refresh-picker-btn" type="button" class="btn btn-secondary btn-sm">
-              Refresh
+            <h2>Accent Color &amp; Glass Theme</h2>
+            <span id="theme-status" class="status-pill">Cyan Blue</span>
+          </div>
+
+          <div class="theme-grid" role="group" aria-label="Accent Theme">
+            <button type="button" class="theme-btn" data-theme="cyan">
+              <span class="theme-swatch" style="background: #38bdf8"></span>
+              <span>Cyan</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme="emerald">
+              <span class="theme-swatch" style="background: #34d399"></span>
+              <span>Emerald</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme="violet">
+              <span class="theme-swatch" style="background: #a78bfa"></span>
+              <span>Violet</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme="amber">
+              <span class="theme-swatch" style="background: #fbbf24"></span>
+              <span>Amber</span>
             </button>
           </div>
-
-          <div class="input-row">
-            <input
-              id="picker-search"
-              type="text"
-              placeholder="Search Windows apps..."
-              autocomplete="off"
-            />
-          </div>
-
-          <ul id="picker-list" class="item-list compact scrollable-list"></ul>
         </div>
 
-        <div class="card custom-card">
-          <div class="section-head">
-            <h2 id="custom-title">Custom App</h2>
-            <span id="form-feedback" class="feedback" aria-live="polite"></span>
-          </div>
-          <form id="add-app-form" class="custom-form">
-            <input
-              id="app-name"
-              type="text"
-              placeholder="App name"
-              autocomplete="off"
-              required
-            />
-            <input
-              id="app-path"
-              type="text"
-              placeholder="Executable path"
-              autocomplete="off"
-              required
-            />
-            <button id="browse-btn" type="button" class="btn btn-secondary btn-sm">Browse…</button>
-            <button id="custom-add-btn" type="submit" class="btn btn-primary btn-sm">Add</button>
-          </form>
-        </div>
-      </section>
-
-      <!-- Tab 3: General -->
-      <section id="tab-general" class="tab-panel" role="tabpanel">
-        <div class="card">
+        <div class="card compact-card">
           <div class="section-head">
             <h2>Screen Corner</h2>
             <span id="position-status" class="status-pill"></span>
           </div>
 
-          <p class="subtitle">
-            The bubble snaps to the nearest of the 4 screen corners when dragged.
-          </p>
-
           <div class="corner-grid" role="group" aria-label="Screen Corner Presets">
-            <button type="button" class="corner-btn" data-corner="top-left">Top Left</button>
-            <button type="button" class="corner-btn" data-corner="top-right">Top Right</button>
-            <button type="button" class="corner-btn" data-corner="bottom-left">Bottom Left</button>
-            <button type="button" class="corner-btn" data-corner="bottom-right">Bottom Right</button>
+            <button type="button" class="corner-btn" data-corner="top-left">
+              <svg class="corner-icon" viewBox="0 0 30 22" fill="none" aria-hidden="true">
+                <rect class="corner-screen" x="1.5" y="1.5" width="27" height="19" rx="3.5" />
+                <path class="corner-arc" d="M6.5 11.8 A 5.3 5.3 0 0 0 11.8 6.5" />
+                <circle class="corner-dot" cx="6.5" cy="6.5" r="2.2" />
+              </svg>
+              <span>Top Left</span>
+            </button>
+            <button type="button" class="corner-btn" data-corner="top-right">
+              <svg class="corner-icon" viewBox="0 0 30 22" fill="none" aria-hidden="true">
+                <rect class="corner-screen" x="1.5" y="1.5" width="27" height="19" rx="3.5" />
+                <path class="corner-arc" d="M18.2 6.5 A 5.3 5.3 0 0 0 23.5 11.8" />
+                <circle class="corner-dot" cx="23.5" cy="6.5" r="2.2" />
+              </svg>
+              <span>Top Right</span>
+            </button>
+            <button type="button" class="corner-btn" data-corner="bottom-left">
+              <svg class="corner-icon" viewBox="0 0 30 22" fill="none" aria-hidden="true">
+                <rect class="corner-screen" x="1.5" y="1.5" width="27" height="19" rx="3.5" />
+                <path class="corner-arc" d="M11.8 15.5 A 5.3 5.3 0 0 0 6.5 10.2" />
+                <circle class="corner-dot" cx="6.5" cy="15.5" r="2.2" />
+              </svg>
+              <span>Bottom Left</span>
+            </button>
+            <button type="button" class="corner-btn" data-corner="bottom-right">
+              <svg class="corner-icon" viewBox="0 0 30 22" fill="none" aria-hidden="true">
+                <rect class="corner-screen" x="1.5" y="1.5" width="27" height="19" rx="3.5" />
+                <path class="corner-arc" d="M23.5 10.2 A 5.3 5.3 0 0 0 18.2 15.5" />
+                <circle class="corner-dot" cx="23.5" cy="15.5" r="2.2" />
+              </svg>
+              <span>Bottom Right</span>
+            </button>
           </div>
         </div>
 
-        <div class="card">
+        <div class="card compact-card">
           <div class="section-head">
-            <h2>Startup</h2>
+            <h2>Bubble Behavior &amp; Startup</h2>
           </div>
+
+          <label class="startup-row" for="autofade-toggle">
+            <div class="startup-info">
+              <span class="startup-title">Idle Auto-Fade (Smart Opacity)</span>
+              <span class="startup-desc">Dim bubble when idle and brighten on hover</span>
+            </div>
+            <span class="toggle-switch">
+              <input id="autofade-toggle" type="checkbox" />
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
 
           <label class="startup-row" for="startup-toggle">
             <div class="startup-info">
@@ -179,155 +236,198 @@
           </label>
         </div>
       </section>
+      <!-- Tab 3: About -->
+      <section id="tab-about" class="tab-panel" role="tabpanel">
+        <div class="card full-card about-panel-card">
+          <div class="about-top">
+            <div class="about-orbit-logo" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
+                <circle
+                  cx="14"
+                  cy="14"
+                  r="9.2"
+                  stroke="var(--accent-light)"
+                  stroke-width="2"
+                  stroke-dasharray="44 12"
+                  stroke-linecap="round"
+                />
+                <circle cx="14" cy="14" r="3" fill="#ffffff" />
+                <circle cx="20.4" cy="7.6" r="2.6" fill="var(--accent)" />
+              </svg>
+            </div>
+            <div class="about-heading">
+              <div class="about-title-row">
+                <h2 id="about-title">DESH Orbit</h2>
+                <span class="status-pill">v2.0</span>
+              </div>
+              <p class="about-tagline">DESH Digital Hub • Your One Step Digital Solution</p>
+            </div>
+          </div>
+
+          <p class="about-desc">
+            A lightweight offline radial launcher and quick-utilities hub for Windows — giving instant
+            access to your apps, folders, clipboard history, network controls, and system toggles.
+            Crafted by <strong>DESH Digital Hub</strong>, providing fast and reliable online digital,
+            CV/design, and software solutions across Sri Lanka.
+          </p>
+
+          <div class="about-email-row">
+            <span class="about-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+              <span>Contact Email</span>
+            </span>
+            <button type="button" class="about-link" data-url="mailto:deshdigitalhub@gmail.com">
+              deshdigitalhub@gmail.com
+            </button>
+          </div>
+
+          <div class="about-social-section">
+            <div class="about-social-title">Website &amp; Connect With Us</div>
+            <div class="about-social-grid">
+              <button
+                type="button"
+                class="social-btn web"
+                data-url="https://desh.s.gy/desh-digital-hub"
+                title="https://desh.s.gy/desh-digital-hub"
+              >
+                <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9.5" stroke="var(--accent)" stroke-width="1.8" />
+                  <ellipse cx="12" cy="12" rx="4.2" ry="9.5" stroke="var(--accent)" stroke-width="1.6" />
+                  <path d="M3 12h18M4.5 7.5h15M4.5 16.5h15" stroke="var(--accent)" stroke-width="1.5" />
+                </svg>
+                <span>Website</span>
+              </button>
+
+              <button
+                type="button"
+                class="social-btn yt"
+                data-url="https://desh.s.gy/youtube"
+                title="https://desh.s.gy/youtube"
+              >
+                <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#FF0000"
+                    d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8Z"
+                  />
+                  <path fill="#FFFFFF" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
+                </svg>
+                <span>YouTube</span>
+              </button>
+
+              <button
+                type="button"
+                class="social-btn tt"
+                data-url="https://desh.s.gy/tiktok"
+                title="https://desh.s.gy/tiktok"
+              >
+                <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#25F4EE"
+                    d="M16.1 2h-3.1v13.2a2.9 2.9 0 0 1-2.9 2.9 2.9 2.9 0 0 1-2.9-2.9 2.9 2.9 0 0 1 2.9-2.9c.3 0 .6 0 .9.1V9.2a6.1 6.1 0 0 0-.9-.1 6.1 6.1 0 0 0-6.1 6.1 6.1 6.1 0 0 0 6.1 6.1 6.1 6.1 0 0 0 6.1-6.1V8.4a7.6 7.6 0 0 0 4.4 1.4V6.7A4.6 4.6 0 0 1 16.1 2Z"
+                    transform="translate(-0.6 -0.6)"
+                  />
+                  <path
+                    fill="#FE2C55"
+                    d="M16.1 2h-3.1v13.2a2.9 2.9 0 0 1-2.9 2.9 2.9 2.9 0 0 1-2.9-2.9 2.9 2.9 0 0 1 2.9-2.9c.3 0 .6 0 .9.1V9.2a6.1 6.1 0 0 0-.9-.1 6.1 6.1 0 0 0-6.1 6.1 6.1 6.1 0 0 0 6.1 6.1 6.1 6.1 0 0 0 6.1-6.1V8.4a7.6 7.6 0 0 0 4.4 1.4V6.7A4.6 4.6 0 0 1 16.1 2Z"
+                    transform="translate(0.6 0.6)"
+                  />
+                  <path
+                    fill="#FFFFFF"
+                    d="M16.1 2h-3.1v13.2a2.9 2.9 0 0 1-2.9 2.9 2.9 2.9 0 0 1-2.9-2.9 2.9 2.9 0 0 1 2.9-2.9c.3 0 .6 0 .9.1V9.2a6.1 6.1 0 0 0-.9-.1 6.1 6.1 0 0 0-6.1 6.1 6.1 6.1 0 0 0 6.1 6.1 6.1 6.1 0 0 0 6.1-6.1V8.4a7.6 7.6 0 0 0 4.4 1.4V6.7A4.6 4.6 0 0 1 16.1 2Z"
+                  />
+                </svg>
+                <span>TikTok</span>
+              </button>
+
+              <button
+                type="button"
+                class="social-btn fb"
+                data-url="https://desh.s.gy/facebook"
+                title="https://desh.s.gy/facebook"
+              >
+                <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="11" fill="#1877F2" />
+                  <path
+                    fill="#FFFFFF"
+                    d="M16.2 15.2l.5-3.2h-3.1v-2.1c0-.9.4-1.7 1.8-1.7h1.4V5.5s-1.3-.2-2.5-.2c-2.6 0-4.2 1.5-4.2 4.3V12H7.2v3.2h2.9V23a11.3 11.3 0 0 0 3.5 0v-7.8h2.6Z"
+                  />
+                </svg>
+                <span>Facebook</span>
+              </button>
+
+              <button
+                type="button"
+                class="social-btn all"
+                data-url="https://linktr.ee/deshonlinee"
+                title="https://linktr.ee/deshonlinee"
+              >
+                <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#43E660"
+                    d="M13.5 2h-3v5.1L6.9 3.5 4.8 5.6l3.6 3.6H3.3v3h5.1l-3.6 3.6 2.1 2.1 3.6-3.6V22h3v-7.7l3.6 3.6 2.1-2.1-3.6-3.6h5.1v-3h-5.1l3.6-3.6-2.1-2.1-3.6 3.6V2Z"
+                  />
+                </svg>
+                <span>All Links</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="about-footer">
+            <span class="about-footer-text">Developed By</span>
+            <button
+              type="button"
+              class="desh-badge"
+              data-url="https://desh.s.gy/desh-digital-hub"
+              title="DESH Digital Hub"
+            >
+              <img
+                src="assets/desh-digital-hub-logo.png"
+                alt="DESH"
+                class="desh-badge-logo"
+              />
+              <span class="desh-badge-name">DESH</span>
+            </button>
+          </div>
+        </div>
+      </section>
+      </div>
     </main>
 
-    <!-- About Us Overlay -->
-    <div id="about-modal" class="about-modal hidden" role="dialog" aria-modal="true" aria-labelledby="about-title">
-      <div class="about-card">
-        <div class="about-top">
-          <img
-            src="assets/desh-digital-hub-logo.jpg"
-            alt="DESH Digital Hub Logo"
-            class="about-logo"
+    <!-- Quick Slot Picker Overlay (opened by clicking any + circle) -->
+    <div id="slot-picker-modal" class="slot-picker-modal hidden" role="dialog" aria-modal="true" aria-labelledby="slot-picker-title">
+      <div class="slot-picker-card">
+        <div class="slot-picker-head">
+          <div>
+            <h2 id="slot-picker-title">Add to 1st Arc</h2>
+            <p class="subtitle">Select an application or folder to place in this arc</p>
+          </div>
+          <button id="close-slot-picker-btn" type="button" class="btn btn-secondary btn-sm">Close</button>
+        </div>
+
+        <div class="slot-picker-controls">
+          <div class="mode-switch" role="group" aria-label="Item Type">
+            <button type="button" class="mode-btn active" data-modal-mode="apps">Apps</button>
+            <button type="button" class="mode-btn" data-modal-mode="folders">Folders</button>
+          </div>
+          <input
+            id="slot-picker-search"
+            type="text"
+            class="slot-picker-search"
+            placeholder="Search Windows apps..."
+            autocomplete="off"
           />
-          <div class="about-heading">
-            <h2 id="about-title">About DESH Digital Hub</h2>
-            <p class="about-tagline">Your One Step Digital Solution</p>
-          </div>
-          <button id="close-about-btn" type="button" class="btn btn-secondary btn-sm">Close</button>
-        </div>
-
-        <p class="about-desc">
-          DESH Digital Hub is a Sri Lankan digital service and IT solutions provider offering fast,
-          reliable, and 100% online services across Sri Lanka. Simply visit our website to explore
-          our services and submit your request online—we will handle your work remotely and deliver
-          it right to you, saving your time and travel.
-        </p>
-
-        <div class="about-services">
-          <div class="about-services-title">What You Can Request Online:</div>
-          <ul class="about-services-list">
-            <li>Online Government, Exam, Passport &amp; Revenue License Applications</li>
-            <li>ATS-Friendly CV / Resume &amp; Professional Graphic Design</li>
-            <li>Custom Web &amp; Software Development</li>
-          </ul>
-        </div>
-
-        <div class="about-email-row">
-          <span class="about-label">✉️ Email</span>
-          <button type="button" class="about-link" data-url="mailto:deshdigitalhub@gmail.com">
-            deshdigitalhub@gmail.com
+          <button id="slot-picker-browse-btn" type="button" class="btn btn-secondary btn-sm">
+            Browse…
           </button>
         </div>
 
-        <div class="about-social-section">
-          <div class="about-social-title">Website &amp; Connect With Us</div>
-          <div class="about-social-grid">
-            <button
-              type="button"
-              class="social-btn web"
-              data-url="https://desh.s.gy/desh-digital-hub"
-              title="https://desh.s.gy/desh-digital-hub"
-            >
-              <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="9.5" stroke="#38bdf8" stroke-width="1.8" />
-                <ellipse cx="12" cy="12" rx="4.2" ry="9.5" stroke="#38bdf8" stroke-width="1.6" />
-                <path d="M3 12h18M4.5 7.5h15M4.5 16.5h15" stroke="#38bdf8" stroke-width="1.5" />
-              </svg>
-              <span>Website</span>
-            </button>
-
-            <button
-              type="button"
-              class="social-btn yt"
-              data-url="https://desh.s.gy/youtube"
-              title="https://desh.s.gy/youtube"
-            >
-              <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#FF0000"
-                  d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8Z"
-                />
-                <path fill="#FFFFFF" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
-              </svg>
-              <span>YouTube</span>
-            </button>
-
-            <button
-              type="button"
-              class="social-btn tt"
-              data-url="https://desh.s.gy/tiktok"
-              title="https://desh.s.gy/tiktok"
-            >
-              <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#25F4EE"
-                  d="M16.1 2h-3.1v13.2a2.9 2.9 0 0 1-2.9 2.9 2.9 2.9 0 0 1-2.9-2.9 2.9 2.9 0 0 1 2.9-2.9c.3 0 .6 0 .9.1V9.2a6.1 6.1 0 0 0-.9-.1 6.1 6.1 0 0 0-6.1 6.1 6.1 6.1 0 0 0 6.1 6.1 6.1 6.1 0 0 0 6.1-6.1V8.4a7.6 7.6 0 0 0 4.4 1.4V6.7A4.6 4.6 0 0 1 16.1 2Z"
-                  transform="translate(-0.6 -0.6)"
-                />
-                <path
-                  fill="#FE2C55"
-                  d="M16.1 2h-3.1v13.2a2.9 2.9 0 0 1-2.9 2.9 2.9 2.9 0 0 1-2.9-2.9 2.9 2.9 0 0 1 2.9-2.9c.3 0 .6 0 .9.1V9.2a6.1 6.1 0 0 0-.9-.1 6.1 6.1 0 0 0-6.1 6.1 6.1 6.1 0 0 0 6.1 6.1 6.1 6.1 0 0 0 6.1-6.1V8.4a7.6 7.6 0 0 0 4.4 1.4V6.7A4.6 4.6 0 0 1 16.1 2Z"
-                  transform="translate(0.6 0.6)"
-                />
-                <path
-                  fill="#FFFFFF"
-                  d="M16.1 2h-3.1v13.2a2.9 2.9 0 0 1-2.9 2.9 2.9 2.9 0 0 1-2.9-2.9 2.9 2.9 0 0 1 2.9-2.9c.3 0 .6 0 .9.1V9.2a6.1 6.1 0 0 0-.9-.1 6.1 6.1 0 0 0-6.1 6.1 6.1 6.1 0 0 0 6.1 6.1 6.1 6.1 0 0 0 6.1-6.1V8.4a7.6 7.6 0 0 0 4.4 1.4V6.7A4.6 4.6 0 0 1 16.1 2Z"
-                />
-              </svg>
-              <span>TikTok</span>
-            </button>
-
-            <button
-              type="button"
-              class="social-btn fb"
-              data-url="https://desh.s.gy/facebook"
-              title="https://desh.s.gy/facebook"
-            >
-              <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="11" fill="#1877F2" />
-                <path
-                  fill="#FFFFFF"
-                  d="M16.2 15.2l.5-3.2h-3.1v-2.1c0-.9.4-1.7 1.8-1.7h1.4V5.5s-1.3-.2-2.5-.2c-2.6 0-4.2 1.5-4.2 4.3V12H7.2v3.2h2.9V23a11.3 11.3 0 0 0 3.5 0v-7.8h2.6Z"
-                />
-              </svg>
-              <span>Facebook</span>
-            </button>
-
-            <button
-              type="button"
-              class="social-btn all"
-              data-url="https://linktr.ee/deshonlinee"
-              title="https://linktr.ee/deshonlinee"
-            >
-              <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#43E660"
-                  d="M13.5 2h-3v5.1L6.9 3.5 4.8 5.6l3.6 3.6H3.3v3h5.1l-3.6 3.6 2.1 2.1 3.6-3.6V22h3v-7.7l3.6 3.6 2.1-2.1-3.6-3.6h5.1v-3h-5.1l3.6-3.6-2.1-2.1-3.6 3.6V2Z"
-                />
-              </svg>
-              <span>All Links</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="about-footer">
-          <span class="about-footer-text">Developed By</span>
-          <button
-            type="button"
-            class="desh-badge"
-            data-url="https://desh.s.gy/desh-digital-hub"
-            title="DESH Digital Hub"
-          >
-            <img
-              src="assets/desh-digital-hub-logo.jpg"
-              alt="DESH"
-              class="desh-badge-logo"
-            />
-            <span class="desh-badge-name">DESH</span>
-          </button>
-        </div>
+        <span id="slot-picker-feedback" class="feedback" aria-live="polite"></span>
+        <ul id="slot-picker-list" class="item-list compact scrollable-list"></ul>
       </div>
+    </div>
     </div>
 
     <script type="module" src="settings.js"></script>

@@ -1,13 +1,27 @@
-export const ARC_LIMITS = { 1: 5, 2: 7, 3: 9 };
-export const MAX_TOTAL_ITEMS = 21;
+export const ARC_LIMITS = { 0: 3, 1: 4, 2: 6 };
+export const ARC_ORDER = [0, 1, 2];
+export const MAX_TOTAL_ITEMS = 13;
 
 export const ARC_META = {
-  1: { title: '1st Arc', hint: 'Apps (max 5)', addLabel: '+ Add App', defaultMode: 'apps' },
-  2: { title: '2nd Arc', hint: 'Apps (max 7)', addLabel: '+ Add App', defaultMode: 'apps' },
-  3: {
-    title: '3rd Arc',
-    hint: 'Frequent Folders & Apps (max 9)',
-    addLabel: '+ Add Folder',
+  0: {
+    title: 'Inner Arc',
+    shortTitle: 'Inner',
+    hint: 'Quick Hub & Shortcuts (max 3)',
+    addLabel: '+ Add to Inner',
+    defaultMode: 'apps',
+  },
+  1: {
+    title: '1st Arc',
+    shortTitle: '1st Arc',
+    hint: 'Primary Apps (max 4)',
+    addLabel: '+ Add to 1st',
+    defaultMode: 'apps',
+  },
+  2: {
+    title: '2nd Arc',
+    shortTitle: '2nd Arc',
+    hint: 'Outer Apps & Folders (max 6)',
+    addLabel: '+ Add to 2nd',
     defaultMode: 'folders',
   },
 };
@@ -20,9 +34,10 @@ export const CORNER_LABELS = {
 };
 
 export function getArcCounts(items) {
-  const counts = { 1: 0, 2: 0, 3: 0 };
+  const counts = { 0: 0, 1: 0, 2: 0 };
   items.forEach((entry) => {
-    const arc = [1, 2, 3].includes(Number(entry.arc)) ? Number(entry.arc) : 1;
+    const raw = Number(entry.arc);
+    const arc = ARC_ORDER.includes(raw) ? raw : 1;
     counts[arc] += 1;
   });
   return counts;
@@ -30,5 +45,5 @@ export function getArcCounts(items) {
 
 export function firstAvailableArc(items) {
   const counts = getArcCounts(items);
-  return [1, 2, 3].find((a) => counts[a] < ARC_LIMITS[a]) || 1;
+  return [1, 2, 0].find((a) => counts[a] < ARC_LIMITS[a]) ?? 1;
 }

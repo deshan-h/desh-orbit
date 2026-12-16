@@ -1,6 +1,30 @@
 {
-  "position": null,
+  "position": {
+    "x": 1858,
+    "y": 1018
+  },
   "apps": [
+    {
+      "id": "this-pc",
+      "name": "This PC",
+      "path": "shell:MyComputerFolder",
+      "arc": 0,
+      "type": "app"
+    },
+    {
+      "id": "control-panel",
+      "name": "Control Panel",
+      "path": "shell:AppsFolder\\Microsoft.Windows.ControlPanel",
+      "arc": 0,
+      "type": "app"
+    },
+    {
+      "id": "sticky-notes",
+      "name": "Sticky Notes",
+      "path": "shell:AppsFolder\\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App",
+      "arc": 0,
+      "type": "app"
+    },
     {
       "name": "Notepad",
       "path": "C:\\Windows\\System32\\notepad.exe",
@@ -25,5 +49,10 @@
       "arc": 1,
       "type": "app"
     }
-  ]
+  ],
+  "appearance": {
+    "theme": "cyan",
+    "autoFade": true
+  },
+  "innerInitialized": true
 }

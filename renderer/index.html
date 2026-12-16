@@ -8,6 +8,9 @@
   </head>
   <body>
     <div id="orbit-stage" class="orbit-stage">
+      <svg id="orbit-tracks" class="orbit-tracks" aria-hidden="true"></svg>
+      <div id="tools-column" class="tools-column" aria-hidden="true"></div>
+      <div id="hub-menu" class="hub-menu" aria-hidden="true"></div>
       <div id="radial-menu" class="radial-menu" aria-hidden="true"></div>
 
       <div id="bubble-slot" class="bubble-slot">
@@ -21,8 +24,8 @@
           <!-- Orbit-style icon: ring with center core and orbiting satellite dot -->
           <svg
             class="orbit-icon"
-            width="28"
-            height="28"
+            width="22"
+            height="22"
             viewBox="0 0 28 28"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
@@ -38,7 +41,7 @@
               stroke-linecap="round"
             />
             <circle cx="14" cy="14" r="3" fill="currentColor" />
-            <circle class="orbit-dot" cx="20.4" cy="7.6" r="2.5" fill="#38bdf8" />
+            <circle class="orbit-dot" cx="20.4" cy="7.6" r="2.5" />
           </svg>
         </button>
       </div>

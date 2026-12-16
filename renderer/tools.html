@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DESH Orbit — Quick Tools</title>
+    <link rel="stylesheet" href="tools.css" />
+  </head>
+  <body>
+    <div class="tool-shell">
+      <header class="tool-header">
+        <span id="tool-panel-title" class="tool-panel-title">Clipboard History</span>
+        <div class="header-actions">
+          <button
+            id="net-refresh-btn"
+            type="button"
+            class="header-icon-btn hidden"
+            title="Refresh Network Adapters"
+            aria-label="Refresh Network Adapters"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10" />
+              <polyline points="1 20 1 14 7 14" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+          </button>
+          <button id="close-tool-btn" type="button" class="close-btn" title="Close (Esc)">
+            ✕
+          </button>
+        </div>
+      </header>
+
+      <!-- Tab 1: Clipboard History -->
+      <section id="panel-clipboard" class="tool-panel active" role="tabpanel">
+        <div class="panel-bar">
+          <input
+            id="clip-search"
+            type="text"
+            class="clip-search"
+            placeholder="Search copied text..."
+            autocomplete="off"
+          />
+          <button
+            id="clip-clear-btn"
+            type="button"
+            class="icon-clear-btn"
+            title="Clear Clipboard History"
+            aria-label="Clear Clipboard History"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+            </svg>
+          </button>
+        </div>
+        <div id="clip-feedback" class="clip-feedback">Click any item to copy</div>
+        <ul id="clip-list" class="clip-list"></ul>
+      </section>
+
+      <!-- Tab 2: Network Adapters Controller -->
+      <section id="panel-network" class="tool-panel" role="tabpanel">
+        <ul id="net-list" class="net-list"></ul>
+      </section>
+    </div>
+
+    <script type="module" src="tools.js"></script>
+  </body>
+</html>

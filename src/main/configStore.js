@@ -1,7 +1,14 @@
 const { app } = require('electron');
 const fs = require('fs');
 const path = require('path');
-const { DEFAULT_CONFIG_PATH, ARC_LIMITS, MAX_TOTAL_ITEMS } = require('./constants');
+const {
+  DEFAULT_CONFIG_PATH,
+  ARC_LIMITS,
+  MAX_TOTAL_ITEMS,
+  VALID_THEMES,
+  DEFAULT_APPEARANCE,
+  HUB_SHORTCUTS,
+} = require('./constants');
 
 /**
  * Resolve writable config path: %AppData%\desh-orbit\config.json when packaged,
@@ -34,36 +41,88 @@ function ensureConfigFile() {
   return targetPath;
 }
 
+function normalizeAppearance(rawAppearance) {
+  const theme =
+    rawAppearance && VALID_THEMES.includes(rawAppearance.theme)
+      ? rawAppearance.theme
+      : DEFAULT_APPEARANCE.theme;
+  const autoFade =
+    rawAppearance && typeof rawAppearance.autoFade === 'boolean'
+      ? rawAppearance.autoFade
+      : DEFAULT_APPEARANCE.autoFade;
+  return { theme, autoFade };
+}
+
+let cachedConfig = null;
+
+function cloneConfig(cfg) {
+  return {
+    position: cfg.position ? { ...cfg.position } : null,
+    apps: Array.isArray(cfg.apps) ? cfg.apps.map((entry) => ({ ...entry })) : [],
+    appearance: { ...cfg.appearance },
+    innerInitialized: Boolean(cfg.innerInitialized),
+  };
+}
+
+function parseConfigFromDisk(raw) {
+  const parsed = JSON.parse(raw);
+  const rawApps = Array.isArray(parsed && parsed.apps) ? parsed.apps : [];
+  const hasInnerArc = rawApps.some((item) => Number(item && item.arc) === 0);
+  const apps =
+    !parsed?.innerInitialized && !hasInnerArc
+      ? [
+          ...HUB_SHORTCUTS.map((item) => ({
+            id: item.id,
+            name: item.name,
+            path: item.path,
+            arc: 0,
+            type: 'app',
+          })),
+          ...rawApps,
+        ]
+      : rawApps;
+  return {
+    position: parsed && typeof parsed.position === 'object' && parsed.position ? parsed.position : null,
+    apps,
+    appearance: normalizeAppearance(parsed && parsed.appearance),
+    innerInitialized: Boolean(parsed && parsed.innerInitialized),
+  };
+}
+
 /**
- * Read config.json safely, returning defaults if missing or malformed.
+ * Read config.json with in-memory caching, returning defaults if missing or malformed.
  */
 function readConfig() {
+  if (cachedConfig) return cloneConfig(cachedConfig);
   try {
     const configPath = ensureConfigFile();
     const raw = fs.readFileSync(configPath, 'utf8');
-    const parsed = JSON.parse(raw);
-    return {
-      position: parsed && typeof parsed.position === 'object' ? parsed.position : null,
-      apps: Array.isArray(parsed && parsed.apps) ? parsed.apps : [],
-    };
+    cachedConfig = parseConfigFromDisk(raw);
+    return cloneConfig(cachedConfig);
   } catch (err) {
     console.error('Failed to read config.json:', err);
-    return { position: null, apps: [] };
+    return { position: null, apps: [], appearance: { ...DEFAULT_APPEARANCE }, innerInitialized: false };
   }
 }
 
 /**
- * Safely read, transform, and persist config.json while preserving existing fields.
+ * Safely transform, persist to disk, and refresh the in-memory config cache.
  */
 function updateConfig(mutator) {
   try {
     const configPath = ensureConfigFile();
-    let existing = {};
-    if (fs.existsSync(configPath)) {
+    let existing = cachedConfig ? cloneConfig(cachedConfig) : {};
+    if (!cachedConfig && fs.existsSync(configPath)) {
       existing = JSON.parse(fs.readFileSync(configPath, 'utf8'));
     }
     const updated = mutator(existing) || existing;
     fs.writeFileSync(configPath, JSON.stringify(updated, null, 2) + '\n', 'utf8');
+    cachedConfig = {
+      position: updated.position && typeof updated.position === 'object' ? updated.position : null,
+      apps: Array.isArray(updated.apps) ? updated.apps.map((entry) => ({ ...entry })) : [],
+      appearance: normalizeAppearance(updated.appearance),
+      innerInitialized: Boolean(updated.innerInitialized),
+    };
   } catch (err) {
     console.error('Failed to update config.json:', err);
   }
@@ -89,11 +148,12 @@ function isDirectoryPath(targetPath) {
 }
 
 /**
- * Normalize app/folder entries with explicit arc (1..3) and type ('app' | 'folder').
+ * Normalize app/folder entries with explicit arc (0=inner, 1=1st, 2=2nd) and type ('app' | 'folder').
  */
 function normalizeArcEntries(rawApps) {
-  const counts = { 1: 0, 2: 0, 3: 0 };
+  const counts = { 0: 0, 1: 0, 2: 0 };
   const result = [];
+  const fallbackOrder = [1, 2, 0];
 
   for (const raw of rawApps) {
     if (!raw || result.length >= MAX_TOTAL_ITEMS) break;
@@ -101,36 +161,34 @@ function normalizeArcEntries(rawApps) {
     const appPath = raw.path ? String(raw.path) : '';
 
     let arc = Number(raw.arc);
-    if (![1, 2, 3].includes(arc)) {
-      if (counts[1] < ARC_LIMITS[1]) arc = 1;
-      else if (counts[2] < ARC_LIMITS[2]) arc = 2;
-      else arc = 3;
+    if (![0, 1, 2].includes(arc)) {
+      arc = fallbackOrder.find((a) => counts[a] < ARC_LIMITS[a]) ?? 1;
     }
 
     if (counts[arc] >= ARC_LIMITS[arc]) {
-      const fallbackArc = [1, 2, 3].find((a) => counts[a] < ARC_LIMITS[a]);
-      if (!fallbackArc) break;
+      const fallbackArc = fallbackOrder.find((a) => counts[a] < ARC_LIMITS[a]);
+      if (fallbackArc === undefined) break;
       arc = fallbackArc;
     }
 
     counts[arc] += 1;
     const type = raw.type === 'folder' || isDirectoryPath(appPath) ? 'folder' : 'app';
-    result.push({ name, path: appPath, arc, type });
+    const normalizedEntry = { name, path: appPath, arc, type };
+    if (typeof raw.id === 'string' && raw.id) {
+      normalizedEntry.id = raw.id;
+    }
+    result.push(normalizedEntry);
   }
 
   return result;
 }
 
 /**
- * Determine the highest non-empty arc (1..3) to size the expanded window.
+ * Determine the highest non-empty outer arc (1..2) to size the expanded window.
  */
 function getHighestActiveArc(rawApps) {
   const entries = normalizeArcEntries(rawApps);
-  let highest = 1;
-  for (const item of entries) {
-    if (item.arc > highest) highest = item.arc;
-  }
-  return highest;
+  return entries.some((item) => item.arc === 2) ? 2 : 1;
 }
 
 module.exports = {
@@ -142,4 +200,5 @@ module.exports = {
   isDirectoryPath,
   normalizeArcEntries,
   getHighestActiveArc,
+  normalizeAppearance,
 };

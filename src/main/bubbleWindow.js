@@ -7,6 +7,7 @@ const {
   BUBBLE_SIZE,
   BUBBLE_MARGIN,
   SCREEN_EDGE_MARGIN,
+  ARC_OUTER_RADIUS_BY_ARCS,
   EXPANDED_SIZE_BY_ARCS,
 } = require('./constants');
 const { readConfig, savePositionToConfig, getHighestActiveArc } = require('./configStore');
@@ -17,9 +18,18 @@ let bubblePos = { x: 40, y: 40 };
 let dragState = null;
 let snapTimer = null;
 let onPositionChange = null;
+let onBlurListener = null;
 
 function setPositionChangeListener(listener) {
   onPositionChange = listener;
+}
+
+function setBlurListener(listener) {
+  onBlurListener = listener;
+}
+
+function isMenuExpanded() {
+  return isExpanded;
 }
 
 function notifyPositionChange() {
@@ -122,9 +132,16 @@ function getCornerLayout(bx, by, maxArc = 1) {
 
   const arcCount = [1, 2, 3].includes(maxArc) ? maxArc : 1;
   const expandedSize = EXPANDED_SIZE_BY_ARCS[arcCount] || EXPANDED_SIZE_BY_ARCS[1];
+  const outerRadius = ARC_OUTER_RADIUS_BY_ARCS[arcCount] || ARC_OUTER_RADIUS_BY_ARCS[1];
 
-  const bubbleOffsetX = isLeft ? BUBBLE_MARGIN : expandedSize - BUBBLE_MARGIN - BUBBLE_SIZE;
-  const bubbleOffsetY = isTop ? BUBBLE_MARGIN : expandedSize - BUBBLE_MARGIN - BUBBLE_SIZE;
+  // Reserve vertical space above (or below) the outermost arc for the vertical Tools column
+  const baseBubbleCenterOffset = BUBBLE_MARGIN + BUBBLE_SIZE / 2;
+  const desiredHeight = Math.max(expandedSize, baseBubbleCenterOffset + outerRadius + 310);
+  const expandedWidth = expandedSize;
+  const expandedHeight = Math.min(desiredHeight, workArea.height - SCREEN_EDGE_MARGIN * 2);
+
+  const bubbleOffsetX = isLeft ? BUBBLE_MARGIN : expandedWidth - BUBBLE_MARGIN - BUBBLE_SIZE;
+  const bubbleOffsetY = isTop ? BUBBLE_MARGIN : expandedHeight - BUBBLE_MARGIN - BUBBLE_SIZE;
 
   return {
     isLeft,
@@ -135,6 +152,9 @@ function getCornerLayout(bx, by, maxArc = 1) {
     bubbleOffsetY,
     bubbleSize: BUBBLE_SIZE,
     expandedSize,
+    expandedWidth,
+    expandedHeight,
+    outerRadius,
     arcCount,
   };
 }
@@ -201,7 +221,9 @@ function createBubbleWindow() {
   mainWindow.loadFile(path.join(RENDERER_DIR, 'index.html'));
 
   mainWindow.on('blur', () => {
-    if (isExpanded && mainWindow && !mainWindow.isDestroyed()) {
+    if (onBlurListener) {
+      onBlurListener();
+    } else if (isExpanded && mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.webContents.send('menu:force-collapse');
     }
   });
@@ -301,8 +323,8 @@ function expandMenu() {
     setWindowBounds({
       x: bubblePos.x - layout.bubbleOffsetX,
       y: bubblePos.y - layout.bubbleOffsetY,
-      width: layout.expandedSize,
-      height: layout.expandedSize,
+      width: layout.expandedWidth,
+      height: layout.expandedHeight,
     });
   }
 
@@ -325,10 +347,12 @@ function getBubbleWindow() {
 module.exports = {
   createBubbleWindow,
   getBubbleWindow,
+  isMenuExpanded,
   toggleBubbleVisibility,
   applyBubblePosition,
   setPositionPreset,
   getPositionState,
+  getCornerLayout,
   startDrag,
   moveDrag,
   endDrag,
@@ -336,4 +360,5 @@ module.exports = {
   collapseMenuBounds,
   cancelSnapAnimation,
   setPositionChangeListener,
+  setBlurListener,
 };
