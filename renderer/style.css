@@ -30,13 +30,13 @@ body {
   height: 100%;
 }
 
-/* Holds the 42px bubble centered inside a 50x50 slot */
+/* Holds the bubble centered inside an 8px-padded slot */
 .bubble-slot {
   position: absolute;
   left: 0;
   top: 0;
-  width: 50px;
-  height: 50px;
+  width: var(--bubble-slot-size, 50px);
+  height: var(--bubble-slot-size, 50px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -45,8 +45,8 @@ body {
 
 .bubble {
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: var(--bubble-size, 42px);
+  height: var(--bubble-size, 42px);
   border-radius: 50%;
   border: 1.5px solid var(--accent-border);
   background:
@@ -71,15 +71,15 @@ body {
 .bubble::after {
   content: '';
   position: absolute;
-  inset: -3.5px;
+  inset: -2px;
   border-radius: 50%;
-  padding: 2px;
+  padding: 1.8px;
   background: conic-gradient(
     from 0deg,
-    transparent 0deg 35deg,
-    var(--accent-border) 95deg,
-    var(--accent) 185deg,
-    transparent 235deg 360deg
+    var(--accent-border) 0deg 120deg,
+    var(--accent) 220deg,
+    var(--accent-light) 300deg,
+    var(--accent-border) 360deg
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -90,17 +90,11 @@ body {
     linear-gradient(#000 0 0);
   mask-composite: exclude;
   opacity: 0;
+  transform: rotate(-135deg);
   pointer-events: none;
-  transition: opacity 180ms ease;
-}
-
-@keyframes bubbleOutlineSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  transition:
+    opacity 180ms ease-out,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bubble.idle-fade {
@@ -112,13 +106,13 @@ body {
 
 .bubble:hover {
   opacity: 1;
-  border-color: rgba(148, 163, 184, 0.25);
-  transform: scale(1.02);
+  border-color: rgba(148, 163, 184, 0.28);
+  transform: scale(1.06);
 }
 
 .bubble:hover::after {
   opacity: 1;
-  animation: bubbleOutlineSpin 1.25s linear infinite;
+  transform: rotate(45deg);
 }
 
 .bubble.dragging {
@@ -136,12 +130,34 @@ body {
 }
 
 .orbit-icon {
+  width: var(--bubble-icon-size, 22px);
+  height: var(--bubble-icon-size, 22px);
   pointer-events: none;
-  transition: transform 170ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.orbit-ring {
+  transition:
+    stroke-dasharray 240ms ease-out,
+    stroke 180ms ease-out;
 }
 
 .orbit-dot {
   fill: var(--accent);
+  transition: fill 180ms ease-out;
+}
+
+.bubble:hover:not(.active) .orbit-icon {
+  transform: rotate(90deg);
+}
+
+.bubble:hover:not(.active) .orbit-ring {
+  stroke-dasharray: 57 0;
+  stroke: var(--accent-light);
+}
+
+.bubble:hover:not(.active) .orbit-dot {
+  fill: #ffffff;
 }
 
 .bubble.active .orbit-icon {

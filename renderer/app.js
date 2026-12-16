@@ -109,6 +109,12 @@ function scheduleIdleFade() {
 function applyAppearance(appearance) {
   if (!appearance) return;
   applyThemeVariables(appearance.theme);
+  const bubblePx = Number(appearance.bubbleSize) || 42;
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty('--bubble-size', `${bubblePx}px`);
+  rootStyle.setProperty('--bubble-slot-size', `${bubblePx + 8}px`);
+  rootStyle.setProperty('--bubble-icon-size', `${Math.round(bubblePx * 0.52)}px`);
+
   autoFadeEnabled = appearance.autoFade !== false;
   if (!autoFadeEnabled) {
     wakeBubble();

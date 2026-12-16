@@ -206,6 +206,42 @@
               <span>Bottom Right</span>
             </button>
           </div>
+
+          <div class="sliders-grid">
+            <div class="distance-row">
+              <div class="distance-info">
+                <span class="distance-label">Bubble Size</span>
+                <span id="bubble-size-value" class="distance-value">42 px</span>
+              </div>
+              <input
+                id="bubble-size-slider"
+                class="glass-slider"
+                type="range"
+                min="32"
+                max="56"
+                step="2"
+                value="42"
+                aria-label="Bubble diameter size"
+              />
+            </div>
+
+            <div class="distance-row">
+              <div class="distance-info">
+                <span class="distance-label">Corner Distance</span>
+                <span id="edge-margin-value" class="distance-value">12 px</span>
+              </div>
+              <input
+                id="edge-margin-slider"
+                class="glass-slider"
+                type="range"
+                min="0"
+                max="60"
+                step="2"
+                value="12"
+                aria-label="Distance from screen corner"
+              />
+            </div>
+          </div>
         </div>
 
         <div class="card compact-card">

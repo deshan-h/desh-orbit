@@ -64,8 +64,14 @@ module.exports = {
 
   // Bubble window dimensions & screen corner margins
   BUBBLE_SIZE: 50,
+  BUBBLE_SLOT_PADDING: 8,
+  DEFAULT_BUBBLE_DIAMETER: 42,
+  MIN_BUBBLE_DIAMETER: 32,
+  MAX_BUBBLE_DIAMETER: 56,
   BUBBLE_MARGIN: 30,
   SCREEN_EDGE_MARGIN: 12,
+  MIN_EDGE_MARGIN: 0,
+  MAX_EDGE_MARGIN: 60,
 
   // Concentric radial arc capacities (Inner 3 + 1st 4 + 2nd 6 = 13 max)
   ARC_LIMITS: { 0: 3, 1: 4, 2: 6 },
@@ -83,6 +89,8 @@ module.exports = {
   DEFAULT_APPEARANCE: {
     theme: 'cyan',
     autoFade: true,
+    edgeMargin: 12,
+    bubbleSize: 42,
   },
 
   HUB_SHORTCUTS,

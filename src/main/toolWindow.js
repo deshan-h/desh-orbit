@@ -1,7 +1,7 @@
 const { BrowserWindow, screen } = require('electron');
 const path = require('path');
-const { APP_NAME, PRELOAD_PATH, RENDERER_DIR, BUBBLE_SIZE } = require('./constants');
-const { getPositionState, getCornerLayout } = require('./bubbleWindow');
+const { APP_NAME, PRELOAD_PATH, RENDERER_DIR } = require('./constants');
+const { getPositionState, getCornerLayout, getSlotSize } = require('./bubbleWindow');
 const { readConfig, getHighestActiveArc } = require('./configStore');
 
 const TOOL_WIDTH = 314;
@@ -29,9 +29,10 @@ function computeToolBounds(layoutOverride) {
     layoutOverride ||
     getCornerLayout(pos.x, pos.y, getHighestActiveArc(readConfig().apps));
 
+  const slotSize = getSlotSize();
   const { workArea } = screen.getDisplayNearestPoint({
-    x: Math.round(pos.x + BUBBLE_SIZE / 2),
-    y: Math.round(pos.y + BUBBLE_SIZE / 2),
+    x: Math.round(pos.x + slotSize / 2),
+    y: Math.round(pos.y + slotSize / 2),
   });
 
   const expandedX = pos.x - layout.bubbleOffsetX;
@@ -39,7 +40,7 @@ function computeToolBounds(layoutOverride) {
   const rawX = layout.isLeft
     ? expandedX + expandedWidth + TOOL_GAP
     : expandedX - TOOL_WIDTH - TOOL_GAP;
-  const rawY = layout.isTop ? pos.y : pos.y + BUBBLE_SIZE - TOOL_HEIGHT;
+  const rawY = layout.isTop ? pos.y : pos.y + slotSize - TOOL_HEIGHT;
 
   const x = Math.max(workArea.x + 8, Math.min(rawX, workArea.x + workArea.width - TOOL_WIDTH - 8));
   const y = Math.max(workArea.y + 8, Math.min(rawY, workArea.y + workArea.height - TOOL_HEIGHT - 8));

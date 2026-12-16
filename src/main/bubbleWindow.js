@@ -4,7 +4,8 @@ const {
   APP_NAME,
   PRELOAD_PATH,
   RENDERER_DIR,
-  BUBBLE_SIZE,
+  BUBBLE_SLOT_PADDING,
+  DEFAULT_BUBBLE_DIAMETER,
   BUBBLE_MARGIN,
   SCREEN_EDGE_MARGIN,
   ARC_OUTER_RADIUS_BY_ARCS,
@@ -38,22 +39,41 @@ function notifyPositionChange() {
   }
 }
 
+function getBubbleDiameter() {
+  const cfg = readConfig();
+  const size = cfg && cfg.appearance ? Number(cfg.appearance.bubbleSize) : DEFAULT_BUBBLE_DIAMETER;
+  return Number.isFinite(size) ? size : DEFAULT_BUBBLE_DIAMETER;
+}
+
+function getSlotSize() {
+  return getBubbleDiameter() + BUBBLE_SLOT_PADDING;
+}
+
 function clampBubbleToDisplay(x, y) {
+  const slotSize = getSlotSize();
   const display = screen.getDisplayNearestPoint({
-    x: Math.round(x + BUBBLE_SIZE / 2),
-    y: Math.round(y + BUBBLE_SIZE / 2),
+    x: Math.round(x + slotSize / 2),
+    y: Math.round(y + slotSize / 2),
   });
   const { workArea } = display;
-  const clampedX = Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - BUBBLE_SIZE));
-  const clampedY = Math.max(workArea.y, Math.min(y, workArea.y + workArea.height - BUBBLE_SIZE));
+  const clampedX = Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - slotSize));
+  const clampedY = Math.max(workArea.y, Math.min(y, workArea.y + workArea.height - slotSize));
   return { x: Math.round(clampedX), y: Math.round(clampedY) };
 }
 
+function getEdgeMargin() {
+  const cfg = readConfig();
+  const margin = cfg && cfg.appearance ? Number(cfg.appearance.edgeMargin) : SCREEN_EDGE_MARGIN;
+  return Number.isFinite(margin) ? margin : SCREEN_EDGE_MARGIN;
+}
+
 function getCornerCoordinates(corner, workArea) {
-  const leftX = workArea.x + SCREEN_EDGE_MARGIN;
-  const rightX = Math.max(leftX, workArea.x + workArea.width - BUBBLE_SIZE - SCREEN_EDGE_MARGIN);
-  const topY = workArea.y + SCREEN_EDGE_MARGIN;
-  const bottomY = Math.max(topY, workArea.y + workArea.height - BUBBLE_SIZE - SCREEN_EDGE_MARGIN);
+  const edgeMargin = getEdgeMargin();
+  const slotSize = getSlotSize();
+  const leftX = workArea.x + edgeMargin;
+  const rightX = Math.max(leftX, workArea.x + workArea.width - slotSize - edgeMargin);
+  const topY = workArea.y + edgeMargin;
+  const bottomY = Math.max(topY, workArea.y + workArea.height - slotSize - edgeMargin);
 
   const corners = {
     'top-left': { x: Math.round(leftX), y: Math.round(topY) },
@@ -65,8 +85,9 @@ function getCornerCoordinates(corner, workArea) {
 }
 
 function snapBubbleToNearestCorner(x, y) {
-  const centerX = Math.round(x + BUBBLE_SIZE / 2);
-  const centerY = Math.round(y + BUBBLE_SIZE / 2);
+  const slotSize = getSlotSize();
+  const centerX = Math.round(x + slotSize / 2);
+  const centerY = Math.round(y + slotSize / 2);
   const { workArea } = screen.getDisplayNearestPoint({ x: centerX, y: centerY });
 
   const isLeft = centerX - workArea.x < workArea.width / 2;
@@ -123,25 +144,29 @@ function animateBubbleToCorner(targetPos) {
 }
 
 function getCornerLayout(bx, by, maxArc = 1) {
-  const centerX = bx + BUBBLE_SIZE / 2;
-  const centerY = by + BUBBLE_SIZE / 2;
+  const bubbleDiameter = getBubbleDiameter();
+  const slotSize = bubbleDiameter + BUBBLE_SLOT_PADDING;
+  const centerX = bx + slotSize / 2;
+  const centerY = by + slotSize / 2;
   const { workArea } = screen.getDisplayNearestPoint({ x: centerX, y: centerY });
 
   const isLeft = centerX - workArea.x < workArea.width / 2;
   const isTop = centerY - workArea.y < workArea.height / 2;
 
   const arcCount = [1, 2, 3].includes(maxArc) ? maxArc : 1;
-  const expandedSize = EXPANDED_SIZE_BY_ARCS[arcCount] || EXPANDED_SIZE_BY_ARCS[1];
-  const outerRadius = ARC_OUTER_RADIUS_BY_ARCS[arcCount] || ARC_OUTER_RADIUS_BY_ARCS[1];
+  const cornerR = Math.max(22, Math.round(bubbleDiameter / 2 + 5));
+  const extraR = Math.max(0, cornerR - 26);
+  const expandedSize = (EXPANDED_SIZE_BY_ARCS[arcCount] || EXPANDED_SIZE_BY_ARCS[1]) + extraR;
+  const outerRadius = (ARC_OUTER_RADIUS_BY_ARCS[arcCount] || ARC_OUTER_RADIUS_BY_ARCS[1]) + extraR;
 
   // Reserve vertical space above (or below) the outermost arc for the vertical Tools column
-  const baseBubbleCenterOffset = BUBBLE_MARGIN + BUBBLE_SIZE / 2;
+  const baseBubbleCenterOffset = BUBBLE_MARGIN + slotSize / 2;
   const desiredHeight = Math.max(expandedSize, baseBubbleCenterOffset + outerRadius + 310);
   const expandedWidth = expandedSize;
-  const expandedHeight = Math.min(desiredHeight, workArea.height - SCREEN_EDGE_MARGIN * 2);
+  const expandedHeight = Math.min(desiredHeight, workArea.height - getEdgeMargin() * 2);
 
-  const bubbleOffsetX = isLeft ? BUBBLE_MARGIN : expandedWidth - BUBBLE_MARGIN - BUBBLE_SIZE;
-  const bubbleOffsetY = isTop ? BUBBLE_MARGIN : expandedHeight - BUBBLE_MARGIN - BUBBLE_SIZE;
+  const bubbleOffsetX = isLeft ? BUBBLE_MARGIN : expandedWidth - BUBBLE_MARGIN - slotSize;
+  const bubbleOffsetY = isTop ? BUBBLE_MARGIN : expandedHeight - BUBBLE_MARGIN - slotSize;
 
   return {
     isLeft,
@@ -150,7 +175,8 @@ function getCornerLayout(bx, by, maxArc = 1) {
     signY: isTop ? 1 : -1,
     bubbleOffsetX,
     bubbleOffsetY,
-    bubbleSize: BUBBLE_SIZE,
+    bubbleSize: slotSize,
+    bubbleDiameter,
     expandedSize,
     expandedWidth,
     expandedHeight,
@@ -194,12 +220,13 @@ function createBubbleWindow() {
     bubblePos = getCornerCoordinates('bottom-right', primaryWorkArea);
   }
 
+  const initialSlotSize = getSlotSize();
   mainWindow = new BrowserWindow({
     title: APP_NAME,
     x: bubblePos.x,
     y: bubblePos.y,
-    width: BUBBLE_SIZE,
-    height: BUBBLE_SIZE,
+    width: initialSlotSize,
+    height: initialSlotSize,
     frame: false,
     transparent: true,
     alwaysOnTop: true,
@@ -237,16 +264,17 @@ function createBubbleWindow() {
 
 function toggleBubbleVisibility() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
+  const slotSize = getSlotSize();
 
   if (mainWindow.isVisible()) {
     if (isExpanded) {
       isExpanded = false;
-      setWindowBounds({ x: bubblePos.x, y: bubblePos.y, width: BUBBLE_SIZE, height: BUBBLE_SIZE });
+      setWindowBounds({ x: bubblePos.x, y: bubblePos.y, width: slotSize, height: slotSize });
       mainWindow.webContents.send('menu:reset');
     }
     mainWindow.hide();
   } else {
-    setWindowBounds({ x: bubblePos.x, y: bubblePos.y, width: BUBBLE_SIZE, height: BUBBLE_SIZE });
+    setWindowBounds({ x: bubblePos.x, y: bubblePos.y, width: slotSize, height: slotSize });
     mainWindow.show();
   }
 }
@@ -254,13 +282,14 @@ function toggleBubbleVisibility() {
 function applyBubblePosition(x, y) {
   cancelSnapAnimation();
   bubblePos = snapBubbleToNearestCorner(x, y);
+  const slotSize = getSlotSize();
 
   if (mainWindow && !mainWindow.isDestroyed()) {
     if (isExpanded) {
       isExpanded = false;
       mainWindow.webContents.send('menu:reset');
     }
-    setWindowBounds({ x: bubblePos.x, y: bubblePos.y, width: BUBBLE_SIZE, height: BUBBLE_SIZE });
+    setWindowBounds({ x: bubblePos.x, y: bubblePos.y, width: slotSize, height: slotSize });
   }
 
   savePositionToConfig(bubblePos);
@@ -269,12 +298,18 @@ function applyBubblePosition(x, y) {
 }
 
 function setPositionPreset(corner) {
+  const slotSize = getSlotSize();
   const { workArea } = screen.getDisplayNearestPoint({
-    x: Math.round(bubblePos.x + BUBBLE_SIZE / 2),
-    y: Math.round(bubblePos.y + BUBBLE_SIZE / 2),
+    x: Math.round(bubblePos.x + slotSize / 2),
+    y: Math.round(bubblePos.y + slotSize / 2),
   });
   const target = getCornerCoordinates(corner, workArea);
   return applyBubblePosition(target.x, target.y);
+}
+
+function reapplyCornerDistance() {
+  const { corner } = getPositionState();
+  return setPositionPreset(corner);
 }
 
 function startDrag() {
@@ -336,7 +371,8 @@ function collapseMenuBounds() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   if (isExpanded) {
     isExpanded = false;
-    setWindowBounds({ x: bubblePos.x, y: bubblePos.y, width: BUBBLE_SIZE, height: BUBBLE_SIZE });
+    const slotSize = getSlotSize();
+    setWindowBounds({ x: bubblePos.x, y: bubblePos.y, width: slotSize, height: slotSize });
   }
 }
 
@@ -347,10 +383,12 @@ function getBubbleWindow() {
 module.exports = {
   createBubbleWindow,
   getBubbleWindow,
+  getSlotSize,
   isMenuExpanded,
   toggleBubbleVisibility,
   applyBubblePosition,
   setPositionPreset,
+  reapplyCornerDistance,
   getPositionState,
   getCornerLayout,
   startDrag,

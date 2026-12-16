@@ -1,7 +1,7 @@
 {
   "position": {
-    "x": 1858,
-    "y": 1018
+    "x": 1852,
+    "y": 66
   },
   "apps": [
     {
@@ -52,7 +52,9 @@
   ],
   "appearance": {
     "theme": "cyan",
-    "autoFade": true
+    "autoFade": true,
+    "edgeMargin": 18,
+    "bubbleSize": 42
   },
   "innerInitialized": true
 }

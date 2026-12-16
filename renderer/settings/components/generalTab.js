@@ -8,6 +8,48 @@ export function createGeneralTab({ api }) {
   const themeStatus = document.getElementById('theme-status');
   const autoFadeToggle = document.getElementById('autofade-toggle');
   const startupToggle = document.getElementById('startup-toggle');
+  const edgeMarginSlider = document.getElementById('edge-margin-slider');
+  const edgeMarginValue = document.getElementById('edge-margin-value');
+  const bubbleSizeSlider = document.getElementById('bubble-size-slider');
+  const bubbleSizeValue = document.getElementById('bubble-size-value');
+
+  function updateSliderDisplay(sliderEl, valueEl, rawVal, { min, max, fallback }) {
+    const val = Number.isFinite(Number(rawVal))
+      ? Math.max(min, Math.min(max, Math.round(Number(rawVal))))
+      : fallback;
+    if (sliderEl) {
+      sliderEl.value = String(val);
+      const pct = ((val - min) / (max - min)) * 100;
+      sliderEl.style.setProperty('--slider-pct', `${pct}%`);
+    }
+    if (valueEl) {
+      valueEl.textContent = `${val} px`;
+    }
+  }
+
+  function wireRangeSlider(sliderEl, valueEl, key, bounds) {
+    if (!sliderEl) return;
+    let debounceTimer = null;
+
+    sliderEl.addEventListener('input', () => {
+      const nextVal = Number(sliderEl.value);
+      updateSliderDisplay(sliderEl, valueEl, nextVal, bounds);
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        debounceTimer = null;
+        api.setAppearance({ [key]: nextVal });
+      }, 35);
+    });
+
+    sliderEl.addEventListener('change', async () => {
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+        debounceTimer = null;
+      }
+      const updated = await api.setAppearance({ [key]: Number(sliderEl.value) });
+      renderAppearance(updated);
+    });
+  }
 
   function renderPosition(position) {
     if (!position) return;
@@ -27,6 +69,16 @@ export function createGeneralTab({ api }) {
     if (autoFadeToggle) {
       autoFadeToggle.checked = Boolean(appearance && appearance.autoFade !== false);
     }
+    updateSliderDisplay(edgeMarginSlider, edgeMarginValue, appearance && appearance.edgeMargin, {
+      min: 0,
+      max: 60,
+      fallback: 12,
+    });
+    updateSliderDisplay(bubbleSizeSlider, bubbleSizeValue, appearance && appearance.bubbleSize, {
+      min: 32,
+      max: 56,
+      fallback: 42,
+    });
   }
 
   function renderStartup(enabled) {
@@ -58,6 +110,17 @@ export function createGeneralTab({ api }) {
       }
     });
   }
+
+  wireRangeSlider(edgeMarginSlider, edgeMarginValue, 'edgeMargin', {
+    min: 0,
+    max: 60,
+    fallback: 12,
+  });
+  wireRangeSlider(bubbleSizeSlider, bubbleSizeValue, 'bubbleSize', {
+    min: 32,
+    max: 56,
+    fallback: 42,
+  });
 
   startupToggle.addEventListener('change', async () => {
     startupToggle.disabled = true;

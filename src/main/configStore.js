@@ -5,6 +5,10 @@ const {
   DEFAULT_CONFIG_PATH,
   ARC_LIMITS,
   MAX_TOTAL_ITEMS,
+  MIN_EDGE_MARGIN,
+  MAX_EDGE_MARGIN,
+  MIN_BUBBLE_DIAMETER,
+  MAX_BUBBLE_DIAMETER,
   VALID_THEMES,
   DEFAULT_APPEARANCE,
   HUB_SHORTCUTS,
@@ -50,7 +54,15 @@ function normalizeAppearance(rawAppearance) {
     rawAppearance && typeof rawAppearance.autoFade === 'boolean'
       ? rawAppearance.autoFade
       : DEFAULT_APPEARANCE.autoFade;
-  return { theme, autoFade };
+  const rawMargin = Number(rawAppearance && rawAppearance.edgeMargin);
+  const edgeMargin = Number.isFinite(rawMargin)
+    ? Math.max(MIN_EDGE_MARGIN, Math.min(MAX_EDGE_MARGIN, Math.round(rawMargin)))
+    : DEFAULT_APPEARANCE.edgeMargin;
+  const rawSize = Number(rawAppearance && rawAppearance.bubbleSize);
+  const bubbleSize = Number.isFinite(rawSize)
+    ? Math.max(MIN_BUBBLE_DIAMETER, Math.min(MAX_BUBBLE_DIAMETER, Math.round(rawSize)))
+    : DEFAULT_APPEARANCE.bubbleSize;
+  return { theme, autoFade, edgeMargin, bubbleSize };
 }
 
 let cachedConfig = null;

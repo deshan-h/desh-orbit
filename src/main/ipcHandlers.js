@@ -256,7 +256,8 @@ function registerIpcHandlers() {
   });
 
   ipcMain.handle('settings:set-appearance', (_event, patch) => {
-    let nextAppearance = readConfig().appearance;
+    const prev = readConfig().appearance;
+    let nextAppearance = prev;
     updateConfig((existing) => {
       const current = normalizeAppearance(existing && existing.appearance);
       nextAppearance = normalizeAppearance({
@@ -266,6 +267,9 @@ function registerIpcHandlers() {
       return { ...existing, appearance: nextAppearance };
     });
     notifyAppearanceUpdated(nextAppearance);
+    if (nextAppearance.edgeMargin !== prev.edgeMargin || nextAppearance.bubbleSize !== prev.bubbleSize) {
+      bubbleWin.reapplyCornerDistance();
+    }
     return nextAppearance;
   });
 

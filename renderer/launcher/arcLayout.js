@@ -1,16 +1,3 @@
-const ARC_RADII = {
-  1: 100,
-  2: 154,
-};
-const HUB_RADIUS = 51;
-const ARC_BANDS = {
-  1: [73, 127],
-  2: [127, 181],
-};
-const WHEEL_CORNER_R = 26;
-const WHEEL_HUB_INNER_R = 26;
-const WHEEL_HUB_OUTER_R = 73;
-
 const TOOL_COL_GAP_FROM_ARC = 84;
 const TOOL_COL_STEP = 38;
 const EXPAND_STAGGER_MS = 10;
@@ -18,6 +5,30 @@ const ARC_STAGGER_MS = 22;
 const COLLAPSE_STAGGER_MS = 8;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/**
+ * Compute radial ring radii cleanly scaled when user increases bubble diameter above 42px.
+ */
+function getScaledMetrics(layout) {
+  const diameter = layout.bubbleDiameter || (layout.bubbleSize ? layout.bubbleSize - 8 : 42);
+  const cornerR = Math.max(22, Math.round(diameter / 2 + 5));
+  const extra = Math.max(0, cornerR - 26);
+  const hubR = 51 + extra;
+  const hubOuterR = 73 + extra;
+  const arc1R = 100 + extra;
+  const arc2R = 154 + extra;
+  return {
+    cornerR,
+    hubInnerR: cornerR,
+    hubOuterR,
+    hubR,
+    arcRadii: { 1: arc1R, 2: arc2R },
+    arcBands: {
+      1: [hubOuterR, arc1R + 27],
+      2: [arc1R + 27, arc2R + 27],
+    },
+  };
+}
 
 /**
  * Compute uniform angular slice bounds extending cleanly into the pocket wing edges.
@@ -115,7 +126,7 @@ function createSvgEl(tag, attrs = {}) {
 /**
  * Render the dark translucent quarter-circle wheel wrapping the bubble, with hub & radial slices.
  */
-function renderOrbitWheel(svgEl, arcs, hubButtons, toolCount, centerX, centerY, outerRadius, layout) {
+function renderOrbitWheel(svgEl, arcs, hubButtons, toolCount, centerX, centerY, outerRadius, layout, metrics) {
   if (!svgEl) return;
   const w = layout.expandedWidth || layout.expandedSize || 300;
   const h = layout.expandedHeight || layout.expandedSize || 300;
@@ -124,11 +135,11 @@ function renderOrbitWheel(svgEl, arcs, hubButtons, toolCount, centerX, centerY, 
   svgEl.innerHTML = '';
 
   const highestArc = arcs.length ? arcs[arcs.length - 1].arcNum : 1;
-  const wheelOuterR = (ARC_BANDS[highestArc] && ARC_BANDS[highestArc][1]) || outerRadius + 28;
+  const wheelOuterR = (metrics.arcBands[highestArc] && metrics.arcBands[highestArc][1]) || outerRadius + 28;
   const outerPocket = describeWheelPocketShape(
     centerX,
     centerY,
-    WHEEL_CORNER_R,
+    metrics.cornerR,
     wheelOuterR,
     layout.signX,
     layout.signY
@@ -136,8 +147,8 @@ function renderOrbitWheel(svgEl, arcs, hubButtons, toolCount, centerX, centerY, 
   const hubPocket = describeWheelPocketShape(
     centerX,
     centerY,
-    WHEEL_CORNER_R,
-    WHEEL_HUB_OUTER_R,
+    metrics.cornerR,
+    metrics.hubOuterR,
     layout.signX,
     layout.signY
   );
@@ -173,14 +184,14 @@ function renderOrbitWheel(svgEl, arcs, hubButtons, toolCount, centerX, centerY, 
   // Inner hub ring spokes & hover slices
   const hubCount = hubButtons.length;
   if (hubCount > 0) {
-    const hubSlices = getSliceLayout(HUB_RADIUS, hubCount, 15);
+    const hubSlices = getSliceLayout(metrics.hubR, hubCount, 15);
     hubButtons.forEach((btn, k) => {
       const sliceA0 = k === 0 ? sliceExtendA0 : hubSlices.a0 + k * hubSlices.step;
       const sliceA1 = k === hubCount - 1 ? sliceExtendA1 : hubSlices.a0 + (k + 1) * hubSlices.step;
 
       if (hubCount > 1 && k > 0) {
-        const pIn = polarPoint(centerX, centerY, WHEEL_HUB_INNER_R, sliceA0, layout.signX, layout.signY);
-        const pOut = polarPoint(centerX, centerY, WHEEL_HUB_OUTER_R, sliceA0, layout.signX, layout.signY);
+        const pIn = polarPoint(centerX, centerY, metrics.hubInnerR, sliceA0, layout.signX, layout.signY);
+        const pOut = polarPoint(centerX, centerY, metrics.hubOuterR, sliceA0, layout.signX, layout.signY);
         clippedGroup.appendChild(
           createSvgEl('line', {
             class: 'wheel-spoke hub-spoke',
@@ -199,8 +210,8 @@ function renderOrbitWheel(svgEl, arcs, hubButtons, toolCount, centerX, centerY, 
           d: describeAnnularSector(
             centerX,
             centerY,
-            WHEEL_HUB_INNER_R,
-            WHEEL_HUB_OUTER_R,
+            metrics.hubInnerR,
+            metrics.hubOuterR,
             sliceA0,
             sliceA1,
             layout.signX,
@@ -211,7 +222,7 @@ function renderOrbitWheel(svgEl, arcs, hubButtons, toolCount, centerX, centerY, 
       sliceGroup.appendChild(
         createSvgEl('path', {
           class: 'wheel-slice-rim',
-          d: describeArc(centerX, centerY, WHEEL_HUB_OUTER_R - 0.8, sliceA0, sliceA1, layout.signX, layout.signY),
+          d: describeArc(centerX, centerY, metrics.hubOuterR - 0.8, sliceA0, sliceA1, layout.signX, layout.signY),
         })
       );
       clippedGroup.appendChild(sliceGroup);
@@ -220,7 +231,7 @@ function renderOrbitWheel(svgEl, arcs, hubButtons, toolCount, centerX, centerY, 
   }
 
   arcs.forEach((group, groupIdx) => {
-    const [bandIn, bandOut] = ARC_BANDS[group.arcNum] || [WHEEL_HUB_OUTER_R, wheelOuterR];
+    const [bandIn, bandOut] = metrics.arcBands[group.arcNum] || [metrics.hubOuterR, wheelOuterR];
     const effectiveOut = groupIdx === arcs.length - 1 ? wheelOuterR : bandOut;
 
     if (groupIdx < arcs.length - 1) {
@@ -240,7 +251,7 @@ function renderOrbitWheel(svgEl, arcs, hubButtons, toolCount, centerX, centerY, 
       );
     }
 
-    const radius = ARC_RADII[group.arcNum] || ARC_RADII[1];
+    const radius = metrics.arcRadii[group.arcNum] || metrics.arcRadii[1];
     const arcCount = group.items.length;
     const arcSlices = getSliceLayout(radius, arcCount, 22);
 
@@ -323,9 +334,10 @@ export function applyArcLayout(bubbleSlot, toolButtons, hubButtons, appButtons, 
   bubbleSlot.style.left = `${layout.bubbleOffsetX}px`;
   bubbleSlot.style.top = `${layout.bubbleOffsetY}px`;
 
+  const metrics = getScaledMetrics(layout);
   const centerX = layout.bubbleOffsetX + layout.bubbleSize / 2;
   const centerY = layout.bubbleOffsetY + layout.bubbleSize / 2;
-  const outerRadius = layout.outerRadius || ARC_RADII[layout.arcCount || 1] || ARC_RADII[1];
+  const outerRadius = layout.outerRadius || metrics.arcRadii[layout.arcCount || 1] || metrics.arcRadii[1];
 
   // Vertical Tools column outside the dark wheel
   const toolStartDist = outerRadius + TOOL_COL_GAP_FROM_ARC;
@@ -344,11 +356,11 @@ export function applyArcLayout(bubbleSlot, toolButtons, hubButtons, appButtons, 
   // Inner hub shortcuts (This PC, Control Panel, Sticky Notes) centered in pocket hub slices
   const hubCount = hubButtons.length;
   if (hubCount > 0) {
-    const hubSlices = getSliceLayout(HUB_RADIUS, hubCount, 15);
+    const hubSlices = getSliceLayout(metrics.hubR, hubCount, 15);
     hubButtons.forEach((btn, k) => {
       const angle = hubSlices.a0 + (k + 0.5) * hubSlices.step;
-      const dx = layout.signX * Math.cos(angle) * HUB_RADIUS;
-      const dy = layout.signY * Math.sin(angle) * HUB_RADIUS;
+      const dx = layout.signX * Math.cos(angle) * metrics.hubR;
+      const dy = layout.signY * Math.sin(angle) * metrics.hubR;
       btn.style.left = `${centerX}px`;
       btn.style.top = `${centerY}px`;
       btn.style.setProperty('--tx', `${dx.toFixed(2)}px`);
@@ -361,10 +373,10 @@ export function applyArcLayout(bubbleSlot, toolButtons, hubButtons, appButtons, 
 
   // Outer app & folder arcs centered in pocket wheel slices
   const arcs = groupButtonsIntoArcs(appButtons);
-  renderOrbitWheel(orbitTracksSvg, arcs, hubButtons, toolButtons.length, centerX, centerY, outerRadius, layout);
+  renderOrbitWheel(orbitTracksSvg, arcs, hubButtons, toolButtons.length, centerX, centerY, outerRadius, layout, metrics);
 
   arcs.forEach((group) => {
-    const radius = ARC_RADII[group.arcNum] || ARC_RADII[1];
+    const radius = metrics.arcRadii[group.arcNum] || metrics.arcRadii[1];
     const arcCount = group.items.length;
     const arcSlices = getSliceLayout(radius, arcCount, 22);
 
