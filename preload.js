@@ -38,8 +38,7 @@ contextBridge.exposeInMainWorld('deshOrbit', {
   // Quick tools
   openToolWindow: (tab) => ipcRenderer.invoke('tools:open', tab),
   closeToolWindow: () => ipcRenderer.invoke('tools:close'),
-  launchSnippingTool: () => ipcRenderer.invoke('tools:launch-snip'),
-  launchCalculator: () => ipcRenderer.invoke('tools:launch-calculator'),
+  launchQuickTool: (toolId) => ipcRenderer.invoke('tools:launch', toolId),
 
   // System audio & network controllers
   getAudioMuteState: () => ipcRenderer.invoke('system:audio-get-mute'),

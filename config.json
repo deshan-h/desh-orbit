@@ -1,8 +1,5 @@
 {
-  "position": {
-    "x": 1852,
-    "y": 66
-  },
+  "position": null,
   "apps": [
     {
       "id": "this-pc",
@@ -53,7 +50,7 @@
   "appearance": {
     "theme": "cyan",
     "autoFade": true,
-    "edgeMargin": 18,
+    "edgeMargin": 12,
     "bubbleSize": 42
   },
   "innerInitialized": true

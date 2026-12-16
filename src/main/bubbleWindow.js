@@ -159,9 +159,9 @@ function getCornerLayout(bx, by, maxArc = 1) {
   const expandedSize = (EXPANDED_SIZE_BY_ARCS[arcCount] || EXPANDED_SIZE_BY_ARCS[1]) + extraR;
   const outerRadius = (ARC_OUTER_RADIUS_BY_ARCS[arcCount] || ARC_OUTER_RADIUS_BY_ARCS[1]) + extraR;
 
-  // Reserve vertical space above (or below) the outermost arc for the vertical Tools column
+  // Reserve vertical space above (or below) the outermost arc for the 8-item vertical Tools column
   const baseBubbleCenterOffset = BUBBLE_MARGIN + slotSize / 2;
-  const desiredHeight = Math.max(expandedSize, baseBubbleCenterOffset + outerRadius + 310);
+  const desiredHeight = Math.max(expandedSize, baseBubbleCenterOffset + outerRadius + 350);
   const expandedWidth = expandedSize;
   const expandedHeight = Math.min(desiredHeight, workArea.height - getEdgeMargin() * 2);
 

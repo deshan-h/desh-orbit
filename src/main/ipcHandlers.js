@@ -297,23 +297,44 @@ function registerIpcHandlers() {
     return true;
   }
 
-  // Quick tools: popover window, Snipping Tool, Calculator, Audio Mute, Network
+  const QUICK_LAUNCH_TARGETS = {
+    snip: { type: 'external', target: 'ms-screenclip:', label: 'Snipping Tool' },
+    calc: { type: 'path', target: 'C:\\Windows\\System32\\calc.exe', label: 'Calculator' },
+    'control-panel': {
+      type: 'path',
+      target: 'C:\\Windows\\System32\\control.exe',
+      label: 'Control Panel',
+    },
+    programs: {
+      type: 'exec',
+      command: 'control.exe',
+      args: ['appwiz.cpl'],
+      label: 'Programs and Features',
+    },
+  };
+
+  // Quick tools: popover window, system toggles, and Windows utility launchers
   ipcMain.handle('tools:open', (_event, tab) => toolWin.openToolWindow(tab, { focus: true }));
   ipcMain.handle('tools:close', () => toolWin.closeToolWindow());
-  ipcMain.handle('tools:launch-snip', () =>
-    launchAfterCollapse(() => {
-      shell.openExternal('ms-screenclip:').catch((err) => {
-        console.error('Failed to launch Snipping Tool:', err);
-      });
-    })
-  );
-  ipcMain.handle('tools:launch-calculator', () =>
-    launchAfterCollapse(() => {
-      shell.openPath('C:\\Windows\\System32\\calc.exe').then((errMsg) => {
-        if (errMsg) console.error('Failed to launch Calculator:', errMsg);
-      });
-    })
-  );
+  ipcMain.handle('tools:launch', (_event, toolId) => {
+    const spec = QUICK_LAUNCH_TARGETS[toolId];
+    if (!spec) return false;
+    return launchAfterCollapse(() => {
+      if (spec.type === 'external') {
+        shell.openExternal(spec.target).catch((err) => {
+          console.error(`Failed to launch ${spec.label}:`, err);
+        });
+      } else if (spec.type === 'path') {
+        shell.openPath(spec.target).then((errMsg) => {
+          if (errMsg) console.error(`Failed to launch ${spec.label}:`, errMsg);
+        });
+      } else if (spec.type === 'exec') {
+        execFile(spec.command, spec.args, { windowsHide: true }, (err) => {
+          if (err) console.error(`Failed to launch ${spec.label}:`, err);
+        });
+      }
+    });
+  });
 
   ipcMain.handle('system:audio-get-mute', () => systemTools.getAudioMuteState());
   ipcMain.handle('system:audio-toggle-mute', () => systemTools.toggleAudioMute());
